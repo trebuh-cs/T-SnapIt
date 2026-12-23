@@ -14,16 +14,36 @@ public abstract class AnnotationItem
     }
 
     public abstract void Draw(Graphics g, Point offset);
+    public abstract Rectangle GetBounds();
 }
 
 public sealed class PenAnnotation : AnnotationItem
 {
+    private int _minX, _minY, _maxX, _maxY;
     public List<Point> Points { get; } = new();
 
     public PenAnnotation(Color color, float strokeWidth, Point start)
         : base(color, strokeWidth)
     {
         Points.Add(start);
+        _minX = _maxX = start.X;
+        _minY = _maxY = start.Y;
+    }
+
+    public void AddPoint(Point p)
+    {
+        if (Points.Count > 0 && Points[^1] == p) return;
+        Points.Add(p);
+        if (p.X < _minX) _minX = p.X;
+        if (p.X > _maxX) _maxX = p.X;
+        if (p.Y < _minY) _minY = p.Y;
+        if (p.Y > _maxY) _maxY = p.Y;
+    }
+
+    public override Rectangle GetBounds()
+    {
+        int pad = (int)MathF.Ceiling(StrokeWidth) + 4;
+        return new Rectangle(_minX - pad, _minY - pad, (_maxX - _minX) + pad * 2, (_maxY - _minY) + pad * 2);
     }
 
     public override void Draw(Graphics g, Point offset)
@@ -58,19 +78,40 @@ public sealed class PenAnnotation : AnnotationItem
 
 public sealed class HighlighterAnnotation : AnnotationItem
 {
+    private int _minX, _minY, _maxX, _maxY;
     public List<Point> Points { get; } = new();
 
     public HighlighterAnnotation(Color color, float strokeWidth, Point start)
         : base(color, strokeWidth)
     {
         Points.Add(start);
+        _minX = _maxX = start.X;
+        _minY = _maxY = start.Y;
+    }
+
+    public void AddPoint(Point p)
+    {
+        if (Points.Count > 0 && Points[^1] == p) return;
+        Points.Add(p);
+        if (p.X < _minX) _minX = p.X;
+        if (p.X > _maxX) _maxX = p.X;
+        if (p.Y < _minY) _minY = p.Y;
+        if (p.Y > _maxY) _maxY = p.Y;
+    }
+
+    public float EffectiveWidth => Math.Max(14f, StrokeWidth * 4.5f);
+
+    public override Rectangle GetBounds()
+    {
+        int pad = (int)MathF.Ceiling(EffectiveWidth) + 4;
+        return new Rectangle(_minX - pad, _minY - pad, (_maxX - _minX) + pad * 2, (_maxY - _minY) + pad * 2);
     }
 
     public override void Draw(Graphics g, Point offset)
     {
         if (Points.Count == 0) return;
 
-        float width = Math.Max(14f, StrokeWidth * 4.5f);
+        float width = EffectiveWidth;
         Color translucent = Color.FromArgb(100, Color.R, Color.G, Color.B);
 
         if (Points.Count == 1)
@@ -111,6 +152,16 @@ public sealed class LineAnnotation : AnnotationItem
         End = start;
     }
 
+    public override Rectangle GetBounds()
+    {
+        int pad = (int)MathF.Ceiling(StrokeWidth) + 4;
+        int x = Math.Min(Start.X, End.X) - pad;
+        int y = Math.Min(Start.Y, End.Y) - pad;
+        int w = Math.Abs(End.X - Start.X) + pad * 2;
+        int h = Math.Abs(End.Y - Start.Y) + pad * 2;
+        return new Rectangle(x, y, w, h);
+    }
+
     public override void Draw(Graphics g, Point offset)
     {
         using var pen = new Pen(Color, StrokeWidth)
@@ -132,6 +183,16 @@ public sealed class ArrowAnnotation : AnnotationItem
     {
         Start = start;
         End = start;
+    }
+
+    public override Rectangle GetBounds()
+    {
+        int pad = (int)MathF.Ceiling(Math.Clamp(StrokeWidth * 4.5f, 12f, 36f)) + 6;
+        int x = Math.Min(Start.X, End.X) - pad;
+        int y = Math.Min(Start.Y, End.Y) - pad;
+        int w = Math.Abs(End.X - Start.X) + pad * 2;
+        int h = Math.Abs(End.Y - Start.Y) + pad * 2;
+        return new Rectangle(x, y, w, h);
     }
 
     public override void Draw(Graphics g, Point offset)
@@ -157,7 +218,6 @@ public sealed class ArrowAnnotation : AnnotationItem
         float ux = dx / length;
         float uy = dy / length;
 
-        // Shorten shaft slightly so rounded line end does not protrude past the arrow tip
         float shaftEndX = x2 - ux * (headLength * 0.75f);
         float shaftEndY = y2 - uy * (headLength * 0.75f);
 
@@ -198,6 +258,16 @@ public sealed class RectangleAnnotation : AnnotationItem
         End = start;
     }
 
+    public override Rectangle GetBounds()
+    {
+        int pad = (int)MathF.Ceiling(StrokeWidth) + 4;
+        int x = Math.Min(Start.X, End.X) - pad;
+        int y = Math.Min(Start.Y, End.Y) - pad;
+        int w = Math.Abs(End.X - Start.X) + pad * 2;
+        int h = Math.Abs(End.Y - Start.Y) + pad * 2;
+        return new Rectangle(x, y, w, h);
+    }
+
     public override void Draw(Graphics g, Point offset)
     {
         int x = Math.Min(Start.X, End.X) - offset.X;
@@ -219,6 +289,7 @@ public sealed class TextAnnotation : AnnotationItem
     public Point Location { get; set; }
     public string Text { get; set; }
     public float FontSize { get; set; }
+    private readonly Rectangle _cachedBounds;
 
     public TextAnnotation(Color color, float fontSize, Point location, string text)
         : base(color, 1f)
@@ -226,7 +297,13 @@ public sealed class TextAnnotation : AnnotationItem
         FontSize = fontSize;
         Location = location;
         Text = text;
+
+        using var font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Point);
+        Size sz = TextRenderer.MeasureText(text, font);
+        _cachedBounds = new Rectangle(location.X - 4, location.Y - 4, sz.Width + 24, sz.Height + 16);
     }
+
+    public override Rectangle GetBounds() => _cachedBounds;
 
     public override void Draw(Graphics g, Point offset)
     {
@@ -236,7 +313,6 @@ public sealed class TextAnnotation : AnnotationItem
         float x = Location.X - offset.X;
         float y = Location.Y - offset.Y;
 
-        // Subtle shadow for readability over any background
         using var shadowBrush = new SolidBrush(Color.FromArgb(140, 0, 0, 0));
         g.DrawString(Text, font, shadowBrush, x + 1.5f, y + 1.5f);
 

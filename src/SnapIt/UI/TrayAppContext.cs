@@ -86,7 +86,7 @@ public sealed class TrayAppContext : ApplicationContext
         }
 
         // Capture desktop immediately before showing any window
-        ScreenCaptureResult capture = ScreenCaptureService.CaptureVirtualScreen();
+        ScreenSurface capture = ScreenCaptureService.CaptureVirtualScreen();
 
         var overlay = new CaptureOverlayForm(capture, _settings, _appIcon);
         _activeOverlay = overlay;
