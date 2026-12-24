@@ -5,8 +5,8 @@ namespace SnapIt.Models;
 
 public sealed class AppSettings
 {
-    public uint HotkeyModifiers { get; set; } = Win32.MOD_NONE;
-    public int HotkeyKey { get; set; } = (int)Keys.PrintScreen;
+    public uint HotkeyModifiers { get; set; } = Win32.MOD_CONTROL | Win32.MOD_SHIFT;
+    public int HotkeyKey { get; set; } = (int)Keys.X;
 
     public string DefaultSaveFolder { get; set; } = GetDefaultPicturesFolder();
     public string DefaultImageFormat { get; set; } = "png";

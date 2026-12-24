@@ -25,7 +25,7 @@ A super lightweight, native Windows screenshot & quick-annotation tool — a per
   - **Save to File** (`Ctrl+S` — PNG, JPG, or BMP)
   - **Cancel** (`Esc` or right-click)
 - **Customizable Settings**:
-  - Global hotkey (defaults to `PrintScreen`, customizable to any key/combo)
+  - Global hotkey (defaults to `Ctrl + Shift + X`, customizable to any key/combo)
   - Default save folder & image format
   - Optional **Start with Windows** toggle
 
@@ -33,7 +33,7 @@ A super lightweight, native Windows screenshot & quick-annotation tool — a per
 
 | Shortcut | Action |
 |---|---|
-| `PrintScreen` *(configurable)* | Trigger screenshot overlay |
+| `Ctrl + Shift + X` *(configurable)* | Trigger screenshot overlay |
 | `Left-click tray icon` | Trigger screenshot overlay |
 | `Ctrl+A` | Select current monitor (press again for all monitors) |
 | `Ctrl+C` / `Enter` / `Double-click` | Copy screenshot to clipboard |

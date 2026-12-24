@@ -62,11 +62,11 @@ public sealed class SettingsForm : Form
         _hotkeyBox.KeyUp += OnHotkeyKeyUp;
         Controls.Add(_hotkeyBox);
 
-        var resetHotkeyBtn = CreateFlatButton("PrintScreen", new Point(pad + 305, y - 1), new Size(115, 28), isAccent: false);
+        var resetHotkeyBtn = CreateFlatButton("Default", new Point(pad + 305, y - 1), new Size(115, 28), isAccent: false);
         resetHotkeyBtn.Click += (_, _) =>
         {
-            _recordedModifiers = Win32.MOD_NONE;
-            _recordedKey = Keys.PrintScreen;
+            _recordedModifiers = Win32.MOD_CONTROL | Win32.MOD_SHIFT;
+            _recordedKey = Keys.X;
             RefreshHotkeyPreview();
         };
         Controls.Add(resetHotkeyBtn);
